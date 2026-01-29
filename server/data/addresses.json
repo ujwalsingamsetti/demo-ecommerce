@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "userId": "2",
+    "address": "123 Main St",
+    "city": "New York",
+    "pincode": "10001",
+    "phone": "555-0123",
+    "notes": "Apartment 4B"
+  },
+  {
+    "id": "2",
+    "userId": "3",
+    "address": "456 Oak Avenue",
+    "city": "Los Angeles",
+    "pincode": "90210",
+    "phone": "555-0456",
+    "notes": "Ring doorbell twice"
+  }
+]

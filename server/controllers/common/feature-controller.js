@@ -1,20 +1,18 @@
-const Feature = require("../../models/Feature");
+const dataHelper = require("../../helpers/dataHelper");
 
 const addFeatureImage = async (req, res) => {
   try {
     const { image } = req.body;
 
-    console.log(image, "image");
-
-    const featureImages = new Feature({
+    const featureImage = {
       image,
-    });
+    };
 
-    await featureImages.save();
+    const createdFeature = dataHelper.create('features', featureImage);
 
     res.status(201).json({
       success: true,
-      data: featureImages,
+      data: createdFeature,
     });
   } catch (e) {
     console.log(e);
@@ -27,7 +25,7 @@ const addFeatureImage = async (req, res) => {
 
 const getFeatureImages = async (req, res) => {
   try {
-    const images = await Feature.find({});
+    const images = dataHelper.readData('features');
 
     res.status(200).json({
       success: true,

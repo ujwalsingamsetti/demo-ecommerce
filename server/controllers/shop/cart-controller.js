@@ -1,5 +1,4 @@
-const Cart = require("../../models/Cart");
-const Product = require("../../models/Product");
+const dataHelper = require("../../helpers/dataHelper");
 
 const addToCart = async (req, res) => {
   try {
@@ -12,7 +11,7 @@ const addToCart = async (req, res) => {
       });
     }
 
-    const product = await Product.findById(productId);
+    const product = dataHelper.findById('products', productId);
 
     if (!product) {
       return res.status(404).json({
@@ -21,14 +20,19 @@ const addToCart = async (req, res) => {
       });
     }
 
-    let cart = await Cart.findOne({ userId });
+    let carts = dataHelper.readData('cart');
+    let cart = carts.find(c => c.userId === userId);
 
     if (!cart) {
-      cart = new Cart({ userId, items: [] });
+      cart = {
+        userId,
+        items: []
+      };
+      cart = dataHelper.create('cart', cart);
     }
 
     const findCurrentProductIndex = cart.items.findIndex(
-      (item) => item.productId.toString() === productId
+      (item) => item.productId === productId
     );
 
     if (findCurrentProductIndex === -1) {
@@ -37,7 +41,7 @@ const addToCart = async (req, res) => {
       cart.items[findCurrentProductIndex].quantity += quantity;
     }
 
-    await cart.save();
+    dataHelper.updateById('cart', cart.id, cart);
     res.status(200).json({
       success: true,
       data: cart,
@@ -58,14 +62,12 @@ const fetchCartItems = async (req, res) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        message: "User id is manadatory!",
+        message: "User id is mandatory!",
       });
     }
 
-    const cart = await Cart.findOne({ userId }).populate({
-      path: "items.productId",
-      select: "image title price salePrice",
-    });
+    const carts = dataHelper.readData('cart');
+    const cart = carts.find(c => c.userId === userId);
 
     if (!cart) {
       return res.status(404).json({
@@ -74,28 +76,23 @@ const fetchCartItems = async (req, res) => {
       });
     }
 
-    const validItems = cart.items.filter(
-      (productItem) => productItem.productId
-    );
-
-    if (validItems.length < cart.items.length) {
-      cart.items = validItems;
-      await cart.save();
-    }
-
-    const populateCartItems = validItems.map((item) => ({
-      productId: item.productId._id,
-      image: item.productId.image,
-      title: item.productId.title,
-      price: item.productId.price,
-      salePrice: item.productId.salePrice,
-      quantity: item.quantity,
-    }));
+    const products = dataHelper.readData('products');
+    const populateCartItems = cart.items.map((item) => {
+      const product = products.find(p => p.id === item.productId);
+      return {
+        productId: item.productId,
+        image: product?.image || null,
+        title: product?.title || "Product not found",
+        price: product?.price || null,
+        salePrice: product?.salePrice || null,
+        quantity: item.quantity,
+      };
+    }).filter(item => item.title !== "Product not found");
 
     res.status(200).json({
       success: true,
       data: {
-        ...cart._doc,
+        ...cart,
         items: populateCartItems,
       },
     });
@@ -119,7 +116,9 @@ const updateCartItemQty = async (req, res) => {
       });
     }
 
-    const cart = await Cart.findOne({ userId });
+    const carts = dataHelper.readData('cart');
+    const cart = carts.find(c => c.userId === userId);
+    
     if (!cart) {
       return res.status(404).json({
         success: false,
@@ -128,37 +127,36 @@ const updateCartItemQty = async (req, res) => {
     }
 
     const findCurrentProductIndex = cart.items.findIndex(
-      (item) => item.productId.toString() === productId
+      (item) => item.productId === productId
     );
 
     if (findCurrentProductIndex === -1) {
       return res.status(404).json({
         success: false,
-        message: "Cart item not present !",
+        message: "Cart item not present!",
       });
     }
 
     cart.items[findCurrentProductIndex].quantity = quantity;
-    await cart.save();
+    dataHelper.updateById('cart', cart.id, cart);
 
-    await cart.populate({
-      path: "items.productId",
-      select: "image title price salePrice",
+    const products = dataHelper.readData('products');
+    const populateCartItems = cart.items.map((item) => {
+      const product = products.find(p => p.id === item.productId);
+      return {
+        productId: item.productId,
+        image: product?.image || null,
+        title: product?.title || "Product not found",
+        price: product?.price || null,
+        salePrice: product?.salePrice || null,
+        quantity: item.quantity,
+      };
     });
-
-    const populateCartItems = cart.items.map((item) => ({
-      productId: item.productId ? item.productId._id : null,
-      image: item.productId ? item.productId.image : null,
-      title: item.productId ? item.productId.title : "Product not found",
-      price: item.productId ? item.productId.price : null,
-      salePrice: item.productId ? item.productId.salePrice : null,
-      quantity: item.quantity,
-    }));
 
     res.status(200).json({
       success: true,
       data: {
-        ...cart._doc,
+        ...cart,
         items: populateCartItems,
       },
     });
@@ -181,10 +179,8 @@ const deleteCartItem = async (req, res) => {
       });
     }
 
-    const cart = await Cart.findOne({ userId }).populate({
-      path: "items.productId",
-      select: "image title price salePrice",
-    });
+    const carts = dataHelper.readData('cart');
+    const cart = carts.find(c => c.userId === userId);
 
     if (!cart) {
       return res.status(404).json({
@@ -194,29 +190,28 @@ const deleteCartItem = async (req, res) => {
     }
 
     cart.items = cart.items.filter(
-      (item) => item.productId._id.toString() !== productId
+      (item) => item.productId !== productId
     );
 
-    await cart.save();
+    dataHelper.updateById('cart', cart.id, cart);
 
-    await cart.populate({
-      path: "items.productId",
-      select: "image title price salePrice",
+    const products = dataHelper.readData('products');
+    const populateCartItems = cart.items.map((item) => {
+      const product = products.find(p => p.id === item.productId);
+      return {
+        productId: item.productId,
+        image: product?.image || null,
+        title: product?.title || "Product not found",
+        price: product?.price || null,
+        salePrice: product?.salePrice || null,
+        quantity: item.quantity,
+      };
     });
-
-    const populateCartItems = cart.items.map((item) => ({
-      productId: item.productId ? item.productId._id : null,
-      image: item.productId ? item.productId.image : null,
-      title: item.productId ? item.productId.title : "Product not found",
-      price: item.productId ? item.productId.price : null,
-      salePrice: item.productId ? item.productId.salePrice : null,
-      quantity: item.quantity,
-    }));
 
     res.status(200).json({
       success: true,
       data: {
-        ...cart._doc,
+        ...cart,
         items: populateCartItems,
       },
     });

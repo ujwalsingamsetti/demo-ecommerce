@@ -26,8 +26,10 @@ function UserCartWrapper({ cartItems, setOpenCartSheet }) {
       </SheetHeader>
       <div className="mt-8 space-y-4">
         {cartItems && cartItems.length > 0
-          ? cartItems.map((item) => <UserCartItemsContent cartItem={item} />)
-          : null}
+          ? cartItems.map((item) => (
+              <UserCartItemsContent key={item.productId} cartItem={item} />
+            ))
+          : <div className="text-center py-4">Your cart is empty</div>}
       </div>
       <div className="mt-8 space-y-4">
         <div className="flex justify-between">

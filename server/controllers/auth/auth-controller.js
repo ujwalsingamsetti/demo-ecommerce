@@ -1,13 +1,15 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../../models/User");
+const dataHelper = require("../../helpers/dataHelper");
 
 //register
 const registerUser = async (req, res) => {
   const { userName, email, password } = req.body;
 
   try {
-    const checkUser = await User.findOne({ email });
+    const users = dataHelper.readData('users');
+    const checkUser = users.find(user => user.email === email);
+    
     if (checkUser)
       return res.json({
         success: false,
@@ -15,13 +17,14 @@ const registerUser = async (req, res) => {
       });
 
     const hashPassword = await bcrypt.hash(password, 12);
-    const newUser = new User({
+    const newUser = {
       userName,
       email,
       password: hashPassword,
-    });
+      role: "user"
+    };
 
-    await newUser.save();
+    const createdUser = dataHelper.create('users', newUser);
     res.status(200).json({
       success: true,
       message: "Registration successful",
@@ -40,7 +43,9 @@ const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const checkUser = await User.findOne({ email });
+    const users = dataHelper.readData('users');
+    const checkUser = users.find(user => user.email === email);
+    
     if (!checkUser)
       return res.json({
         success: false,
@@ -59,12 +64,12 @@ const loginUser = async (req, res) => {
 
     const token = jwt.sign(
       {
-        id: checkUser._id,
+        id: checkUser.id,
         role: checkUser.role,
         email: checkUser.email,
         userName: checkUser.userName,
       },
-      "CLIENT_SECRET_KEY",
+      process.env.JWT_SECRET || "CLIENT_SECRET_KEY",
       { expiresIn: "60m" }
     );
 
@@ -74,7 +79,7 @@ const loginUser = async (req, res) => {
       user: {
         email: checkUser.email,
         role: checkUser.role,
-        id: checkUser._id,
+        id: checkUser.id,
         userName: checkUser.userName,
       },
     });
@@ -88,7 +93,6 @@ const loginUser = async (req, res) => {
 };
 
 //logout
-
 const logoutUser = (req, res) => {
   res.clearCookie("token").json({
     success: true,
@@ -106,7 +110,7 @@ const authMiddleware = async (req, res, next) => {
     });
 
   try {
-    const decoded = jwt.verify(token, "CLIENT_SECRET_KEY");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "CLIENT_SECRET_KEY");
     req.user = decoded;
     next();
   } catch (error) {

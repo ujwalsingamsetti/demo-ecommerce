@@ -1,8 +1,8 @@
-const Order = require("../../models/Order");
+const dataHelper = require("../../helpers/dataHelper");
 
 const getAllOrdersOfAllUsers = async (req, res) => {
   try {
-    const orders = await Order.find({});
+    const orders = dataHelper.readData('orders');
 
     if (!orders.length) {
       return res.status(404).json({
@@ -19,7 +19,7 @@ const getAllOrdersOfAllUsers = async (req, res) => {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Some error occured!",
+      message: "Some error occurred!",
     });
   }
 };
@@ -28,7 +28,7 @@ const getOrderDetailsForAdmin = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const order = await Order.findById(id);
+    const order = dataHelper.findById('orders', id);
 
     if (!order) {
       return res.status(404).json({
@@ -45,7 +45,7 @@ const getOrderDetailsForAdmin = async (req, res) => {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Some error occured!",
+      message: "Some error occurred!",
     });
   }
 };
@@ -55,7 +55,7 @@ const updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { orderStatus } = req.body;
 
-    const order = await Order.findById(id);
+    const order = dataHelper.findById('orders', id);
 
     if (!order) {
       return res.status(404).json({
@@ -64,17 +64,22 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    await Order.findByIdAndUpdate(id, { orderStatus });
+    const updates = {
+      orderStatus,
+      orderUpdateDate: new Date().toISOString(),
+    };
+
+    const updatedOrder = dataHelper.updateById('orders', id, updates);
 
     res.status(200).json({
       success: true,
-      message: "Order status is updated successfully!",
+      data: updatedOrder,
     });
   } catch (e) {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Some error occured!",
+      message: "Some error occurred!",
     });
   }
 };

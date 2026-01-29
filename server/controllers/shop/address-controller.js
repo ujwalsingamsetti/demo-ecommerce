@@ -1,36 +1,36 @@
-const Address = require("../../models/Address");
+const dataHelper = require("../../helpers/dataHelper");
 
 const addAddress = async (req, res) => {
   try {
     const { userId, address, city, pincode, phone, notes } = req.body;
 
-    if (!userId || !address || !city || !pincode || !phone || !notes) {
+    if (!userId || !address || !city || !pincode || !phone) {
       return res.status(400).json({
         success: false,
-        message: "Invalid data provided!",
+        message: "All required fields must be provided!",
       });
     }
 
-    const newlyCreatedAddress = new Address({
+    const newAddress = {
       userId,
       address,
       city,
       pincode,
-      notes,
       phone,
-    });
+      notes: notes || "",
+    };
 
-    await newlyCreatedAddress.save();
+    const createdAddress = dataHelper.create('addresses', newAddress);
 
     res.status(201).json({
       success: true,
-      data: newlyCreatedAddress,
+      data: createdAddress,
     });
   } catch (e) {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };
@@ -38,6 +38,7 @@ const addAddress = async (req, res) => {
 const fetchAllAddress = async (req, res) => {
   try {
     const { userId } = req.params;
+
     if (!userId) {
       return res.status(400).json({
         success: false,
@@ -45,17 +46,17 @@ const fetchAllAddress = async (req, res) => {
       });
     }
 
-    const addressList = await Address.find({ userId });
+    const addresses = dataHelper.findBy('addresses', { userId });
 
     res.status(200).json({
       success: true,
-      data: addressList,
+      data: addresses,
     });
   } catch (e) {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };
@@ -63,25 +64,26 @@ const fetchAllAddress = async (req, res) => {
 const editAddress = async (req, res) => {
   try {
     const { userId, addressId } = req.params;
-    const formData = req.body;
+    const { address, city, pincode, phone, notes } = req.body;
 
     if (!userId || !addressId) {
       return res.status(400).json({
         success: false,
-        message: "User and address id is required!",
+        message: "User and address id are required!",
       });
     }
 
-    const address = await Address.findOneAndUpdate(
-      {
-        _id: addressId,
-        userId,
-      },
-      formData,
-      { new: true }
-    );
+    const updates = {
+      address,
+      city,
+      pincode,
+      phone,
+      notes,
+    };
 
-    if (!address) {
+    const updatedAddress = dataHelper.updateById('addresses', addressId, updates);
+
+    if (!updatedAddress) {
       return res.status(404).json({
         success: false,
         message: "Address not found",
@@ -90,13 +92,13 @@ const editAddress = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: address,
+      data: updatedAddress,
     });
   } catch (e) {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };
@@ -104,16 +106,17 @@ const editAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
   try {
     const { userId, addressId } = req.params;
+
     if (!userId || !addressId) {
       return res.status(400).json({
         success: false,
-        message: "User and address id is required!",
+        message: "User and address id are required!",
       });
     }
 
-    const address = await Address.findOneAndDelete({ _id: addressId, userId });
+    const deleted = dataHelper.deleteById('addresses', addressId);
 
-    if (!address) {
+    if (!deleted) {
       return res.status(404).json({
         success: false,
         message: "Address not found",
@@ -128,7 +131,7 @@ const deleteAddress = async (req, res) => {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };

@@ -1,64 +1,35 @@
-const Order = require("../../models/Order");
-const Product = require("../../models/Product");
-const ProductReview = require("../../models/Review");
+const dataHelper = require("../../helpers/dataHelper");
 
 const addProductReview = async (req, res) => {
   try {
-    const { productId, userId, userName, reviewMessage, reviewValue } =
-      req.body;
+    const { productId, userId, userName, reviewMessage, reviewValue } = req.body;
 
-    const order = await Order.findOne({
-      userId,
-      "cartItems.productId": productId,
-      // orderStatus: "confirmed" || "delivered",
-    });
-
-    if (!order) {
-      return res.status(403).json({
-        success: false,
-        message: "You need to purchase product to review it.",
-      });
-    }
-
-    const checkExistinfReview = await ProductReview.findOne({
-      productId,
-      userId,
-    });
-
-    if (checkExistinfReview) {
-      return res.status(400).json({
-        success: false,
-        message: "You already reviewed this product!",
-      });
-    }
-
-    const newReview = new ProductReview({
+    const newReview = {
       productId,
       userId,
       userName,
       reviewMessage,
       reviewValue,
-    });
+    };
 
-    await newReview.save();
+    const createdReview = dataHelper.create('reviews', newReview);
 
-    const reviews = await ProductReview.find({ productId });
-    const totalReviewsLength = reviews.length;
-    const averageReview =
-      reviews.reduce((sum, reviewItem) => sum + reviewItem.reviewValue, 0) /
-      totalReviewsLength;
-
-    await Product.findByIdAndUpdate(productId, { averageReview });
+    // Update product average review
+    const reviews = dataHelper.findBy('reviews', { productId });
+    const totalReviews = reviews.length;
+    const averageReview = reviews.reduce((sum, review) => sum + review.reviewValue, 0) / totalReviews;
+    
+    dataHelper.updateById('products', productId, { averageReview: parseFloat(averageReview.toFixed(1)) });
 
     res.status(201).json({
       success: true,
-      data: newReview,
+      data: createdReview,
     });
   } catch (e) {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };
@@ -67,7 +38,8 @@ const getProductReviews = async (req, res) => {
   try {
     const { productId } = req.params;
 
-    const reviews = await ProductReview.find({ productId });
+    const reviews = dataHelper.findBy('reviews', { productId });
+
     res.status(200).json({
       success: true,
       data: reviews,
@@ -76,7 +48,7 @@ const getProductReviews = async (req, res) => {
     console.log(e);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error occurred",
     });
   }
 };

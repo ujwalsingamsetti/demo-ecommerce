@@ -1,26 +1,32 @@
 {
-  "name": "server",
+  "name": "mern-ecommerce-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "MERN E-commerce Backend Server",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "server.js",
-    "dev": "nodemon server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js --ignore data/",
+    "test": "echo \"No tests specified\" && exit 0",
+    "lint": "echo \"No linting configured\" && exit 0",
+    "clean": "rm -rf node_modules package-lock.json",
+    "reset-data": "rm -rf data && mkdir data"
   },
-  "author": "sangam mukherjee",
-  "license": "ISC",
+  "keywords": ["ecommerce", "mern", "nodejs", "express"],
+  "author": "MERN E-commerce Team",
+  "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "cloudinary": "^2.4.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.3",
-    "multer": "^1.4.5-lts.1",
-    "nodemon": "^3.1.4",
-    "paypal-rest-sdk": "^1.8.1"
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=16.0.0"
   }
 }

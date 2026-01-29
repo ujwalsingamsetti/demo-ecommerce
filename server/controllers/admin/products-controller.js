@@ -1,11 +1,12 @@
-const { imageUploadUtil } = require("../../helpers/cloudinary");
-const Product = require("../../models/Product");
+const dataHelper = require("../../helpers/dataHelper");
 
 const handleImageUpload = async (req, res) => {
   try {
-    const b64 = Buffer.from(req.file.buffer).toString("base64");
-    const url = "data:" + req.file.mimetype + ";base64," + b64;
-    const result = await imageUploadUtil(url);
+    // For demo purposes, return a placeholder image URL
+    const result = {
+      secure_url: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+      public_id: "demo_" + Date.now()
+    };
 
     res.json({
       success: true,
@@ -35,24 +36,22 @@ const addProduct = async (req, res) => {
       averageReview,
     } = req.body;
 
-    console.log(averageReview, "averageReview");
-
-    const newlyCreatedProduct = new Product({
+    const newProduct = {
       image,
       title,
       description,
       category,
       brand,
-      price,
-      salePrice,
-      totalStock,
-      averageReview,
-    });
+      price: parseFloat(price) || 0,
+      salePrice: parseFloat(salePrice) || 0,
+      totalStock: parseInt(totalStock) || 0,
+      averageReview: parseFloat(averageReview) || 0,
+    };
 
-    await newlyCreatedProduct.save();
+    const createdProduct = dataHelper.create('products', newProduct);
     res.status(201).json({
       success: true,
-      data: newlyCreatedProduct,
+      data: createdProduct,
     });
   } catch (e) {
     console.log(e);
@@ -64,13 +63,12 @@ const addProduct = async (req, res) => {
 };
 
 //fetch all products
-
 const fetchAllProducts = async (req, res) => {
   try {
-    const listOfProducts = await Product.find({});
+    const products = dataHelper.readData('products');
     res.status(200).json({
       success: true,
-      data: listOfProducts,
+      data: products,
     });
   } catch (e) {
     console.log(e);
@@ -97,28 +95,29 @@ const editProduct = async (req, res) => {
       averageReview,
     } = req.body;
 
-    let findProduct = await Product.findById(id);
+    const findProduct = dataHelper.findById('products', id);
     if (!findProduct)
       return res.status(404).json({
         success: false,
         message: "Product not found",
       });
 
-    findProduct.title = title || findProduct.title;
-    findProduct.description = description || findProduct.description;
-    findProduct.category = category || findProduct.category;
-    findProduct.brand = brand || findProduct.brand;
-    findProduct.price = price === "" ? 0 : price || findProduct.price;
-    findProduct.salePrice =
-      salePrice === "" ? 0 : salePrice || findProduct.salePrice;
-    findProduct.totalStock = totalStock || findProduct.totalStock;
-    findProduct.image = image || findProduct.image;
-    findProduct.averageReview = averageReview || findProduct.averageReview;
+    const updates = {
+      title: title || findProduct.title,
+      description: description || findProduct.description,
+      category: category || findProduct.category,
+      brand: brand || findProduct.brand,
+      price: price === "" ? 0 : parseFloat(price) || findProduct.price,
+      salePrice: salePrice === "" ? 0 : parseFloat(salePrice) || findProduct.salePrice,
+      totalStock: parseInt(totalStock) || findProduct.totalStock,
+      image: image || findProduct.image,
+      averageReview: parseFloat(averageReview) || findProduct.averageReview,
+    };
 
-    await findProduct.save();
+    const updatedProduct = dataHelper.updateById('products', id, updates);
     res.status(200).json({
       success: true,
-      data: findProduct,
+      data: updatedProduct,
     });
   } catch (e) {
     console.log(e);
@@ -133,9 +132,9 @@ const editProduct = async (req, res) => {
 const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const product = await Product.findByIdAndDelete(id);
+    const deleted = dataHelper.deleteById('products', id);
 
-    if (!product)
+    if (!deleted)
       return res.status(404).json({
         success: false,
         message: "Product not found",

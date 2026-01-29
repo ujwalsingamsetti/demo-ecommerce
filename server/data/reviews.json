@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "productId": "1",
+    "userId": "2",
+    "userName": "john_doe",
+    "reviewMessage": "Great shoes! Very comfortable for running and daily wear.",
+    "reviewValue": 5
+  },
+  {
+    "id": "2",
+    "productId": "1",
+    "userId": "3",
+    "userName": "jane_smith",
+    "reviewMessage": "Good quality but runs a bit small. Order half size up.",
+    "reviewValue": 4
+  },
+  {
+    "id": "3",
+    "productId": "2",
+    "userId": "2",
+    "userName": "john_doe",
+    "reviewMessage": "Excellent cushioning and support. Worth the price!",
+    "reviewValue": 5
+  }
+]

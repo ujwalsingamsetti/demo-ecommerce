@@ -1,0 +1,30 @@
+[
+  {
+    "id": "1",
+    "userName": "admin",
+    "email": "admin@example.com",
+    "password": "$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/VcSAg/9qm",
+    "role": "admin"
+  },
+  {
+    "id": "2",
+    "userName": "john_doe",
+    "email": "john@example.com",
+    "password": "$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/VcSAg/9qm",
+    "role": "user"
+  },
+  {
+    "id": "3",
+    "userName": "jane_smith",
+    "email": "jane@example.com",
+    "password": "$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/VcSAg/9qm",
+    "role": "user"
+  },
+  {
+    "userName": "Ujwal",
+    "email": "singamsettiujwal10@gmail.com",
+    "password": "$2a$12$bS.AhZ8OeFazbqbb1pDt0.d4fNXgvD9v5zAymEBNTFsxJ5zqw.8aS",
+    "role": "user",
+    "id": "1769584475552sgfl7i551"
+  }
+]
